@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Check, CircleAlert, MapPin, PackageCheck } from 'lucide-react'
 import cities, { getDistanceKm } from '../../data/cities.js'
 import fleet from '../../data/fleet.js'
@@ -27,6 +28,8 @@ const dateTime = new Intl.DateTimeFormat('en-IN', {
 })
 
 function HeroWidget() {
+  const location = useLocation()
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('quote')
   const [pickup, setPickup] = useState('chennai')
   const [drop, setDrop] = useState('bengaluru')
@@ -52,6 +55,22 @@ function HeroWidget() {
   const selectedVehicle = fleet.find((vehicle) => vehicle.id === vehicleId) || fleet[0]
 
   useEffect(() => {
+    const state = location.state
+    if (!state?.openTab) return
+
+    const openQuoteTab = state.openTab === 'quote'
+    setActiveTab(openQuoteTab ? 'quote' : 'track')
+    if (openQuoteTab && fleet.some((vehicle) => vehicle.id === state.vehicleId)) {
+      setVehicleId(state.vehicleId)
+      setQuoteResult(null)
+      setQuoteErrors({})
+    }
+    focusTargetRef.current = openQuoteTab ? 'pickup' : 'tracking'
+    setFocusRequest((request) => request + 1)
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location, navigate])
+
+  useEffect(() => {
     function handleOpenTrack(event) {
       const detail = event.detail || {}
       const openQuote = detail.tab === 'quote'
@@ -72,8 +91,8 @@ function HeroWidget() {
       setFocusRequest((request) => request + 1)
     }
 
-    window.addEventListener('logix:open-track', handleOpenTrack)
-    return () => window.removeEventListener('logix:open-track', handleOpenTrack)
+    window.addEventListener('ryno:open-track', handleOpenTrack)
+    return () => window.removeEventListener('ryno:open-track', handleOpenTrack)
   }, [])
 
   useEffect(() => {
@@ -434,6 +453,7 @@ function HeroWidget() {
                       <span className={`status-chip${shipmentResult.status === 'Delivered' ? ' status-delivered' : ''}`}>
                         {shipmentResult.status}
                       </span>
+                      <span className="status-chip is-in-transit sample-data-chip">Sample data</span>
                     </div>
                     <div className="tracking-details">
                       <div><span>Estimated delivery</span><strong>{shipmentResult.eta}</strong></div>

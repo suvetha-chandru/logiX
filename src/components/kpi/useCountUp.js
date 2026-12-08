@@ -4,8 +4,8 @@ import { animate, useReducedMotion } from 'framer-motion'
 function useCountUp(value, isInView, duration = 0.9) {
   const shouldReduceMotion = useReducedMotion()
   const reducedMotion = shouldReduceMotion === true
-  const [displayValue, setDisplayValue] = useState(0)
-  const currentValue = useRef(0)
+  const [displayValue, setDisplayValue] = useState(value)
+  const currentValue = useRef(value)
 
   useEffect(() => {
     if (reducedMotion) {

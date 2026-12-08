@@ -1,12 +1,9 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   CalendarCheck,
   Check,
   Eye,
-  Fuel,
-  PlugZap,
-  ShieldCheck,
-  Smartphone,
   Truck,
 } from 'lucide-react'
 import cities from '../../data/cities.js'
@@ -19,27 +16,24 @@ import { openQuote as navigateToQuote } from './quoteNavigation.js'
 const shipBenefits = [
   { icon: Eye, text: 'Real-time shipment visibility' },
   { icon: CalendarCheck, text: 'SLA-backed delivery commitments' },
-  { icon: ShieldCheck, text: 'Insured cargo options' },
-  { icon: PlugZap, text: 'API and ERP/WMS integration' },
 ]
 
 const driveBenefits = [
   { icon: Truck, text: 'Steady loads on trunk lanes' },
   { icon: CalendarCheck, text: 'Weekly settlements' },
-  { icon: Fuel, text: 'FASTag and fuel support' },
-  { icon: Smartphone, text: 'Driver app with load matching' },
 ]
 
 const initialForm = { name: '', mobile: '', city: '', vehicle: '' }
 
 function Partner() {
+  const navigate = useNavigate()
   const [showDriverForm, setShowDriverForm] = useState(false)
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState({})
   const [successMessage, setSuccessMessage] = useState('')
 
   function openQuote() {
-    navigateToQuote()
+    navigateToQuote({ navigate })
   }
 
   function updateField(event) {
@@ -75,7 +69,7 @@ function Partner() {
       id="partner"
       tone="dark"
       className="partner-section"
-      eyebrow="Partner with LogiX"
+      eyebrow="Partner with Ryno"
       title="Ship with us. Drive with us."
       subtitle="A dependable freight network for businesses that need control and transport partners who want consistent work."
     >
@@ -162,20 +156,6 @@ function Partner() {
         </Reveal>
       </div>
 
-      <Reveal delay={0.2} className="case-study-reveal">
-        <aside className="case-study-card" aria-label="Illustrative case study">
-          <p className="case-study-label">Illustrative case study</p>
-          <div className="case-study-copy">
-            <h3>How a D2C apparel brand made every dispatch count</h3>
-            <blockquote>“LogiX gave our operations team one view from pickup to proof of delivery. We reduced avoidable exceptions without slowing down our next-day promise.”</blockquote>
-          </div>
-          <div className="case-study-metrics">
-            <span><strong>22%</strong> delivery time down</span>
-            <span><strong>7.8% → 4.1%</strong> RTO rate</span>
-            <span><strong>97.2%</strong> on-time delivery</span>
-          </div>
-        </aside>
-      </Reveal>
     </Section>
   )
 }

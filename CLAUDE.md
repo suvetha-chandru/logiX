@@ -1,8 +1,8 @@
-# LogiX project brief
+# Ryno project brief
 
 ## Project
 
-LogiX is a logistics company website for a frontend take-home assignment. The homepage introduces the logistics service and includes a KPI section for deliveries completed, on-time delivery rate, average delivery time, and fleet utilisation. Deadline: Wednesday 9 December 2026, 2:00 PM IST.
+Ryno is a logistics company website for a frontend take-home assignment. The homepage introduces the logistics service and includes a KPI section for deliveries completed, on-time delivery rate, average delivery time, and fleet utilisation. Deadline: Wednesday 9 December 2026, 2:00 PM IST.
 
 ## Stack
 
@@ -48,7 +48,7 @@ Sections alternate dark and light. Orange is reserved for CTAs, key numbers, and
 - Base tokens/base styles, UI primitives (`Button`, `Section`, `Reveal`, `ScrollProgress`, `StatusChip`), navbar with mobile menu, footer, and skip link.
 - Hero copy and tabbed widget for Get Quote, Track, and Check Pincode with validation and demo data (`fleet.js`, `cities.js`, `pincodes.js`, `shipments.js`).
 - Lazy-loaded 3D truck in `TruckScene.jsx` with one canvas, scroll rotation, pointer parallax, off-screen pause, error boundary, and reduced-motion static mode. Leave it alone.
-- Services and Fleet sections. “Book this vehicle” and the navbar Track link share the `logix:open-track` custom event to switch the hero widget, preselect the vehicle, and focus the field. Do not add another mechanism.
+- Services and Fleet sections. “Book this vehicle” and the navbar Track link share the `ryno:open-track` custom event to switch the hero widget, preselect the vehicle, and focus the field. Do not add another mechanism.
 - How It Works sticky scroll-driven timeline with desktop travelling truck, mobile vertical list, reduced-motion support, and stage height `calc(100svh - 68px)`.
 - KPI/Performance section in `src/components/kpi/`: deterministic data in `kpis.js`, filters, count-up, SVG gauges, sparklines, secondary KPIs, KPI definitions footnote, and `betterWhen`-aware deltas.
 - Network section in `src/components/network/` with 14 hubs, lanes, hub chips, hub panel, coverage-by-region card, and stats. The map uses the generated India silhouette with shared hub coordinates, contained pulses, clipped dot grid, and responsive frame sizing.

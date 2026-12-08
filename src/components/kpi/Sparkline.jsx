@@ -20,6 +20,10 @@ function Sparkline({ series, className = '' }) {
   const reducedMotion = shouldReduceMotion === true
   const line = buildLine(series)
   const area = `${line} L 118 40 L 2 40 Z`
+  const min = Math.min(...series)
+  const max = Math.max(...series)
+  const range = max - min || 1
+  const finalY = 34 - ((series[series.length - 1] - min) / range) * 28
   const visible = reducedMotion || isInView
 
   return (
@@ -51,6 +55,7 @@ function Sparkline({ series, className = '' }) {
           exit={{ opacity: 0 }}
           transition={{ duration: reducedMotion ? 0 : 0.55, ease: 'easeOut' }}
         />
+        <circle className="kpi-sparkline-dot" cx="118" cy={finalY} r="3.5" />
       </AnimatePresence>
     </svg>
   )

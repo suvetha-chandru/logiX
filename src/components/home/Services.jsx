@@ -28,7 +28,7 @@ function ServiceCard({ service }) {
   const Icon = serviceIcons[service.icon]
 
   return (
-    <article className="service-card">
+    <article className="service-card" id={service.id === 'road-freight' ? 'road-freight-ftl' : service.id}>
       <span className="service-icon" aria-hidden="true">
         <Icon size={23} strokeWidth={1.9} />
       </span>
@@ -36,7 +36,7 @@ function ServiceCard({ service }) {
       <p className="service-description">{service.description}</p>
       <ul className="service-tags" aria-label={`${service.name} service details`}>
         {service.tags.map((tag) => (
-          <li className="service-tag" key={tag}>{tag}</li>
+          <li className="service-tag" id={service.id === 'road-freight' && tag === 'GPS tracked' ? 'road-freight-ltl' : undefined} key={tag}>{tag}</li>
         ))}
       </ul>
     </article>

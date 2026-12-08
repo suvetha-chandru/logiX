@@ -3,6 +3,81 @@
   width: min(calc(100% - 2 * var(--space-6)), var(--container-width));
 }
 
+.delivery-scene-section {
+  min-height: 340px;
+}
+
+.delivery-scene-section .section-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.delivery-scene-canvas {
+  width: 100%;
+  height: 280px;
+}
+
+.delivery-scene-canvas canvas,
+.delivery-scene-static {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.delivery-road {
+  fill: none;
+  stroke: var(--navy-700);
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+
+.delivery-wheel {
+  fill: var(--surface);
+  stroke: var(--navy-900);
+  stroke-width: 9;
+}
+
+.delivery-bike,
+.delivery-rider {
+  fill: none;
+  stroke: var(--navy-700);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.delivery-head,
+.delivery-box-orange {
+  fill: var(--accent);
+}
+
+.delivery-head {
+  stroke: var(--navy-700);
+  stroke-width: 5;
+}
+
+.delivery-box {
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+
+.delivery-box-navy {
+  fill: var(--navy-700);
+}
+
+@media (max-width: 760px) {
+  .delivery-scene-section .section-inner {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .delivery-scene-canvas {
+    height: 220px;
+  }
+}
+
 .services-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -73,6 +148,7 @@
 }
 
 .service-tag {
+  scroll-margin-top: calc(var(--navbar-height) + var(--space-4));
   padding: 0.3rem 0.55rem;
   border-radius: 999px;
   background: var(--bg);
@@ -503,11 +579,13 @@
   .how-section-scroll {
     --how-stage-gap: clamp(10px, 2.5vh, 32px);
     --how-route-line-y: clamp(20px, 4.2vh, 30px);
+    --how-route-inset: 62px;
     --how-node-size: 30px;
 
     display: block;
     min-height: 0;
     padding-block: 0;
+    padding-top: 24px;
   }
 
   .how-section-scroll .section-inner {
@@ -547,7 +625,7 @@
     height: calc(100svh - 68px);
     flex-direction: column;
     justify-content: center;
-    overflow: hidden;
+    overflow: visible;
     gap: var(--how-stage-gap);
     box-sizing: border-box;
   }
@@ -557,7 +635,7 @@
     flex: 0 0 auto;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--how-stage-gap);
-    margin-inline: var(--how-stage-gap);
+    margin-inline: var(--how-route-inset);
   }
 
   .how-phase-labels span {
@@ -579,7 +657,7 @@
 
   .how-route-track {
     position: relative;
-    width: calc(100% - var(--how-stage-gap) - var(--how-stage-gap));
+    width: calc(100% - var(--how-route-inset) - var(--how-route-inset));
     height: 100%;
     margin-inline: auto;
   }
@@ -647,6 +725,7 @@
     font-size: var(--text-xs);
     font-weight: 750;
     line-height: 1.25;
+    white-space: nowrap;
   }
 
   .how-desktop-step-status {

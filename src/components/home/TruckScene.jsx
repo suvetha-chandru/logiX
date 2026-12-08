@@ -588,27 +588,29 @@ function SceneContents({ reducedMotion, scale }) {
 
       <group position={[0, -0.26, 0]}>
         <Ground assets={assets} />
-        {reducedMotion ? (
-          <TruckBody
-            assets={assets}
-            scale={scale}
-            rotationRef={truckRef}
-            scrollTarget={scrollTarget}
-            pointerTarget={pointerTarget}
-            animated={false}
-          />
-        ) : (
-          <Float speed={0.9} rotationIntensity={0.035} floatIntensity={0.08}>
+        <group position={[0, 0.18, 0]}>
+          {reducedMotion ? (
             <TruckBody
               assets={assets}
               scale={scale}
               rotationRef={truckRef}
               scrollTarget={scrollTarget}
               pointerTarget={pointerTarget}
-              animated
+              animated={false}
             />
-          </Float>
-        )}
+          ) : (
+            <Float speed={0.9} rotationIntensity={0.035} floatIntensity={0.08}>
+              <TruckBody
+                assets={assets}
+                scale={scale}
+                rotationRef={truckRef}
+                scrollTarget={scrollTarget}
+                pointerTarget={pointerTarget}
+                animated
+              />
+            </Float>
+          )}
+        </group>
         <ContactShadows
           position={[0.05, -0.545, 0]}
           opacity={0.34}

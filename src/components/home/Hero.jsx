@@ -12,7 +12,7 @@ class SceneErrorBoundary extends Component {
   }
 
   componentDidCatch(error) {
-    console.error('The LogiX truck scene could not be rendered.', error)
+    console.error('The Ryno truck scene could not be rendered.', error)
   }
 
   render() {
@@ -26,8 +26,10 @@ function ScenePlaceholder() {
 
 function HeroTruckScene() {
   const slotRef = useRef(null)
-  const [isVisible, setIsVisible] = useState(false)
-  const [hasBeenVisible, setHasBeenVisible] = useState(false)
+  // The hero is visible on initial page load, so start loading the scene immediately.
+  // IntersectionObserver still pauses rendering when the hero leaves the viewport.
+  const [isVisible, setIsVisible] = useState(true)
+  const [hasBeenVisible, setHasBeenVisible] = useState(true)
   const [hasContextError, setHasContextError] = useState(false)
   const handleContextLost = useCallback(() => setHasContextError(true), [])
 
@@ -79,14 +81,14 @@ function Hero() {
         <div className="hero-content">
           <p className="eyebrow">Logistics that keeps you moving</p>
           <h1 className="hero-title" id="hero-title">
-            Move freight across India, with live visibility at every mile.
+            Move freight across India
           </h1>
           <p className="hero-subtitle">
             From first-mile pickup to proof of delivery, manage every consignment
             in one place.
           </p>
           <HeroWidget />
-          <ul className="trust-badges" aria-label="LogiX service credentials">
+          <ul className="trust-badges" aria-label="Ryno service credentials">
             {trustBadges.map(({ label, Icon }) => (
               <li key={label}>
                 <Icon size={16} aria-hidden="true" />

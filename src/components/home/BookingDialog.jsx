@@ -1,8 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { ArrowRight, Check, CircleAlert, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, CircleAlert, X } from 'lucide-react'
 import { openBookingTrack } from './quoteNavigation.js'
 
 const slots = ['9:00 AM – 12:00 PM', '12:00 PM – 3:00 PM', '3:00 PM – 6:00 PM']
+const slotLabels = ['9–12 PM', '12–3 PM', '3–6 PM']
 const goodsTypes = ['General goods', 'Electronics', 'Apparel', 'FMCG', 'Machinery', 'Perishables']
 
 function tomorrowInput() {
@@ -37,7 +38,7 @@ function makeLrNumber(sequence) {
 
 function readBookings() {
   try {
-    const parsed = JSON.parse(window.localStorage.getItem('logix:bookings') || '[]')
+    const parsed = JSON.parse(window.localStorage.getItem('ryno:bookings') ?? '[]')
     return Array.isArray(parsed) ? parsed : []
   } catch {
     return []
@@ -50,6 +51,7 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
   const fieldRefs = useRef({})
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState({})
+  const [hasSubmitted, setHasSubmitted] = useState(false)
   const [view, setView] = useState('form')
   const [booking, setBooking] = useState(null)
 
@@ -57,6 +59,7 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
     open() {
       setForm(initialForm())
       setErrors({})
+      setHasSubmitted(false)
       setView('form')
       setBooking(null)
       dialogRef.current?.showModal()
@@ -74,13 +77,14 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
   function handleClose() {
     setView('form')
     setErrors({})
+    setHasSubmitted(false)
     triggerRef?.current?.focus()
   }
 
   function updateField(event) {
     const { name, value } = event.target
     setForm((current) => ({ ...current, [name]: value }))
-    setErrors((current) => ({ ...current, [name]: '' }))
+    setErrors({})
   }
 
   function validate() {
@@ -106,6 +110,7 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
 
   function handleSubmit(event) {
     event.preventDefault()
+    setHasSubmitted(true)
     const nextErrors = validate()
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
@@ -140,7 +145,7 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
       ],
     }
     try {
-      window.localStorage.setItem('logix:bookings', JSON.stringify([nextBooking, ...saved].slice(0, 10)))
+      window.localStorage.setItem('ryno:bookings', JSON.stringify([nextBooking, ...saved].slice(0, 10)))
     } catch {
       // The confirmation and tracking view still work when storage is unavailable.
     }
@@ -160,7 +165,7 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
         {view === 'confirmation' && booking ? (
           <div className="booking-confirmation">
             <span className="booking-confirmation-icon" aria-hidden="true"><Check size={25} /></span>
-            <h2 id="booking-dialog-title" ref={titleRef} tabIndex="-1">Booking confirmed</h2>
+            <h2 id="booking-dialog-title" ref={titleRef} tabIndex="-1">Booking confirmed <span className="status-chip is-in-transit sample-data-chip">Sample data</span></h2>
             <p className="booking-reference">{booking.id} · {booking.lrNumber}</p>
             <dl className="booking-summary">
               <div><dt>Route</dt><dd>{booking.route.from} → {booking.route.to}</dd></div>
@@ -183,7 +188,7 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
               <div><span>Vehicle / weight</span><strong>{vehicle.name} · {weight} kg</strong></div>
               <div><span>ETA / total</span><strong>{quoteResult.eta} · ₹{quoteResult.total.toLocaleString('en-IN')}</strong></div>
             </div>
-            <p className="booking-errors" role="status" aria-live="polite">{Object.keys(errors).length > 0 ? 'Please fix the highlighted fields.' : ''}</p>
+            <p className="booking-errors" role="status" aria-live="polite">{hasSubmitted && Object.keys(errors).length > 0 ? 'Please fix the highlighted fields.' : ''}</p>
             <fieldset><legend>Sender</legend>
               <BookingField id="sender-name" label="Name" name="senderName" value={form.senderName} onChange={updateField} error={errors.senderName} fieldRefs={fieldRefs} />
               <BookingField id="sender-mobile" label="Mobile" name="senderMobile" value={form.senderMobile} onChange={updateField} error={errors.senderMobile} fieldRefs={fieldRefs} inputMode="numeric" maxLength="10" />
@@ -196,20 +201,37 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
             </fieldset>
             <fieldset><legend>Schedule</legend>
               <BookingField id="pickup-date" label="Pickup date" name="pickupDate" type="date" min={tomorrowInput()} value={form.pickupDate} onChange={updateField} error={errors.pickupDate} fieldRefs={fieldRefs} />
-              <label className="booking-label" htmlFor="pickup-slot">Time slot</label>
-              <select id="pickup-slot" name="slot" value={form.slot} onChange={updateField}>{slots.map((slot) => <option key={slot}>{slot}</option>)}</select>
+              <div className="booking-field booking-slot-field">
+                <span className="booking-label" id="pickup-slot-label">Time slot</span>
+                <div className="booking-radio-group booking-slot-options" role="radiogroup" aria-labelledby="pickup-slot-label">
+                  {slots.map((slot, index) => (
+                    <label className="booking-choice-chip" key={slot}>
+                      <input type="radio" name="slot" value={slot} checked={form.slot === slot} onChange={updateField} />
+                      <span>{slotLabels[index]}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
             </fieldset>
             <fieldset><legend>Goods</legend>
-              <label className="booking-label" htmlFor="goods-type">Type</label>
-              <select id="goods-type" name="goodsType" value={form.goodsType} onChange={updateField}>{goodsTypes.map((type) => <option key={type}>{type}</option>)}</select>
-              <BookingField id="declared-value" label="Declared value (₹)" name="declaredValue" type="number" min="0" value={form.declaredValue} onChange={updateField} error={errors.declaredValue} fieldRefs={fieldRefs} inputMode="numeric" />
-              {declaredValue > 50000 && <p className="booking-inline-note"><CircleAlert size={15} aria-hidden="true" /> An e-way bill is required and will be prepared before dispatch.</p>}
+              <BookingSelect id="goods-type" label="Goods type" name="goodsType" value={form.goodsType} onChange={updateField} fieldRefs={fieldRefs}>
+                {goodsTypes.map((type) => <option key={type}>{type}</option>)}
+              </BookingSelect>
+              <BookingField id="declared-value" label="Goods value (₹)" name="declaredValue" type="number" min="0" value={form.declaredValue} onChange={updateField} error={errors.declaredValue} fieldRefs={fieldRefs} inputMode="numeric" prefix="₹" helper="Used for transit insurance and claims. An e-way bill is generally required above ₹50,000." />
+              {declaredValue > 50000 && <p className="booking-inline-note"><CircleAlert size={15} aria-hidden="true" /> E-way bill needed. Keep the GST invoice ready for pickup.</p>}
               {declaredValue > 50000 && <BookingField id="gstin" label="GSTIN (optional)" name="gstin" value={form.gstin} onChange={updateField} error={errors.gstin} fieldRefs={fieldRefs} />}
             </fieldset>
             <fieldset><legend>Payment</legend>
-              <div className="booking-radio-group" role="radiogroup" aria-label="Payment method">
-                {['Pay at pickup', 'Pay on delivery', 'Credit account'].map((payment) => (
-                  <label key={payment}><input type="radio" name="payment" value={payment} checked={form.payment === payment} onChange={updateField} /> {payment}</label>
+              <div className="booking-radio-group booking-payment-options" role="radiogroup" aria-label="Payment method">
+                {[
+                  ['Pay at pickup', 'Prepaid', 'Pay at pickup'],
+                  ['Pay on delivery', 'To-pay', 'Consignee pays on delivery'],
+                  ['Credit account', 'Credit', 'Monthly billing'],
+                ].map(([payment, title, description]) => (
+                  <label className="booking-choice-chip booking-payment-chip" key={payment}>
+                    <input type="radio" name="payment" value={payment} checked={form.payment === payment} onChange={updateField} />
+                    <span><strong>{title}</strong><small>{description}</small></span>
+                  </label>
                 ))}
               </div>
             </fieldset>
@@ -221,12 +243,30 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
   )
 })
 
-function BookingField({ id, label, name, value, onChange, error, fieldRefs, type = 'text', ...props }) {
+function BookingField({ id, label, name, value, onChange, error, fieldRefs, type = 'text', prefix, helper, ...props }) {
+  const describedBy = [helper && `${id}-helper`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
+
   return (
     <div className="booking-field">
       <label className="booking-label" htmlFor={id}>{label}</label>
-      <input id={id} name={name} ref={(node) => { fieldRefs.current[name] = node }} type={type} value={value} onChange={onChange} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} {...props} />
+      <div className={`booking-input-wrap${prefix ? ' has-prefix' : ''}`}>
+        {prefix && <span className="booking-input-prefix" aria-hidden="true">{prefix}</span>}
+        <input id={id} name={name} ref={(node) => { fieldRefs.current[name] = node }} type={type} value={value} onChange={onChange} aria-invalid={Boolean(error)} aria-describedby={describedBy} {...props} />
+      </div>
+      {helper && <p className="booking-field-helper" id={`${id}-helper`}>{helper}</p>}
       {error && <p className="booking-field-error" id={`${id}-error`}>{error}</p>}
+    </div>
+  )
+}
+
+function BookingSelect({ id, label, name, value, onChange, fieldRefs, children }) {
+  return (
+    <div className="booking-field">
+      <label className="booking-label" htmlFor={id}>{label}</label>
+      <div className="booking-select-wrap">
+        <select id={id} name={name} ref={(node) => { fieldRefs.current[name] = node }} value={value} onChange={onChange}>{children}</select>
+        <ChevronDown className="booking-select-icon" size={17} aria-hidden="true" />
+      </div>
     </div>
   )
 }

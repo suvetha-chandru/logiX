@@ -32,7 +32,7 @@ const faqs = [
   {
     id: 'cargo-insurance',
     question: 'Is my cargo insured in transit?',
-    answer: 'Transit cover can be arranged for eligible cargo based on its declared value, commodity, and route. Confirm the cover, exclusions, and claim documents with your LogiX account team before dispatch.',
+    answer: 'Transit cover can be arranged for eligible cargo based on its declared value, commodity, and route. Confirm the cover, exclusions, and claim documents with your Ryno account team before dispatch.',
   },
 ]
 

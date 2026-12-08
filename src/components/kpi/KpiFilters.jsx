@@ -4,7 +4,6 @@ import { rangeOptions, regionOptions } from '../../data/kpis.js'
 
 function KpiFilters({ range, region, onRangeChange, onRegionChange }) {
   const buttons = useRef([])
-  const activeIndex = rangeOptions.findIndex((option) => option.id === range)
   const shouldReduceMotion = useReducedMotion()
 
   function handleRangeKeyDown(event, index) {

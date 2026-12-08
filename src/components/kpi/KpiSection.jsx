@@ -5,7 +5,6 @@ import Reveal from '../ui/Reveal.jsx'
 import KpiFilters from './KpiFilters.jsx'
 import KpiCard from './KpiCard.jsx'
 import MiniKpi from './MiniKpi.jsx'
-import KpiFootnote from './KpiFootnote.jsx'
 
 function KpiSection() {
   const [range, setRange] = useState('30d')
@@ -37,7 +36,7 @@ function KpiSection() {
       tone="dark"
       className="kpi-section"
       eyebrow="Network performance"
-      title="Performance you can measure"
+      title={<>Performance you can measure <span className="status-chip is-in-transit sample-data-chip">Sample data</span></>}
       subtitle="A transparent view of delivery speed, service quality and fleet productivity across India."
     >
       <KpiFilters
@@ -70,7 +69,6 @@ function KpiSection() {
         ))}
       </div>
 
-      <KpiFootnote kpis={kpis} />
     </Section>
   )
 }

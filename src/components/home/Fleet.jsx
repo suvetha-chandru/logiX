@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import fleet from '../../data/fleet.js'
 import Button from '../ui/Button.jsx'
 import Reveal from '../ui/Reveal.jsx'
@@ -99,17 +100,19 @@ function FleetCard({ vehicle, onBook }) {
         className="fleet-book-button"
         icon={<ArrowRight size={17} aria-hidden="true" />}
         onClick={() => onBook(vehicle.id)}
-        aria-label={`Book this vehicle: ${vehicle.name}`}
+        aria-label={`Book now: ${vehicle.name}`}
       >
-        Book this vehicle
+        Book now
       </Button>
     </article>
   )
 }
 
 function Fleet() {
+  const navigate = useNavigate()
+
   function handleBook(vehicleId) {
-    openQuote({ vehicleId })
+    openQuote({ vehicleId, navigate })
   }
 
   return (
@@ -119,7 +122,7 @@ function Fleet() {
       eyebrow="Our fleet"
       title="Right-sized vehicles for every load"
     >
-      <div className="fleet-grid" role="list" aria-label="Available LogiX vehicles">
+      <div className="fleet-grid" role="list" aria-label="Available Ryno vehicles">
         {fleet.map((vehicle, index) => (
           <Reveal
             className="fleet-reveal"

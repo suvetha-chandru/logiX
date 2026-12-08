@@ -241,6 +241,10 @@ section[id] {
   color: var(--accent);
 }
 
+.nav-links a.is-active {
+  color: var(--accent);
+}
+
 .nav-cta {
   justify-self: start;
 }
